@@ -17,6 +17,7 @@ import AnalyticsPage from "./pages/AnalyticsPage";
 import ResponsePage from "./pages/ResponsePage";
 import CommunityPage from "./pages/CommunityPage";
 import SandboxPage from "./pages/SandboxPage";
+import PhishingDetectorPage from "./pages/PhishingDetectorPage";
 
 function AppWithToast() {
   const { toasts, removeToast } = useToast();
@@ -126,6 +127,14 @@ function AppContent() {
             element={
               <ProtectedRoute>
                 <SandboxPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/phishing-detector"
+            element={
+              <ProtectedRoute>
+                <PhishingDetectorPage />
               </ProtectedRoute>
             }
           />

@@ -86,18 +86,37 @@ def _serialize_user(user: User) -> dict:
     }
 
 
-def _save_scan(user_id: int | None, scan_type: str, input_excerpt: str, result: dict) -> ScanRecord:
-    severity = _severity_from_risk(result.get("risk_score", 0.0))
+def _save_scan(
+    user_id: int,
+    scan_type: str,
+    input_excerpt: str,
+    result: dict,
+) -> ScanRecord:
+    severity = "low"
+    verdict = str(result.get("verdict", "UNKNOWN")).upper()
+    risk_score = float(result.get("risk_score", 0.0))
+
+    if risk_score >= 80:
+        severity = "critical"
+    elif risk_score >= 60:
+        severity = "high"
+    elif risk_score >= 40:
+        severity = "medium"
+
+    # Include sandbox analysis in details if present
+    details = result.get("details", {})
+    if "sandbox_analysis" in result:
+        details["sandbox_analysis"] = result["sandbox_analysis"]
 
     record = ScanRecord(
         user_id=user_id,
         scan_type=scan_type,
         input_excerpt=_excerpt(input_excerpt),
-        verdict=result.get("verdict", "UNKNOWN"),
+        verdict=verdict,
         severity=severity,
         confidence=float(result.get("confidence", 0.0)),
         risk_score=float(result.get("risk_score", 0.0)),
-        details=result.get("details", {}),
+        details=details,
     )
 
     db.session.add(record)
@@ -331,8 +350,10 @@ def scan_email():
     payload = request.get_json(silent=True) or {}
     subject = str(payload.get("subject", ""))
     message = str(payload.get("message", ""))
+    use_sandbox = bool(payload.get("use_sandbox", False))
+    attachments = payload.get("attachments", [])
 
-    result = _get_model_service().predict_email(subject, message)
+    result = _get_model_service().predict_email(subject, message, use_sandbox)
     identity = _identity_to_int(get_jwt_identity())
     record = _save_scan(identity, "email", f"{subject}\n{message}", result)
     return jsonify(_scan_response(record)), 200
@@ -370,8 +391,9 @@ def scan_file():
 
     uploaded = request.files["file"]
     raw = uploaded.read() if uploaded else b""
+    use_sandbox = bool(request.form.get("use_sandbox", False))
 
-    result = _get_model_service().predict_file(raw, filename=getattr(uploaded, "filename", ""))
+    result = _get_model_service().predict_file(raw, filename=getattr(uploaded, "filename", ""), use_sandbox=use_sandbox)
     identity = _identity_to_int(get_jwt_identity())
     record = _save_scan(identity, "file", getattr(uploaded, "filename", "uploaded_file"), result)
     return jsonify(_scan_response(record)), 200

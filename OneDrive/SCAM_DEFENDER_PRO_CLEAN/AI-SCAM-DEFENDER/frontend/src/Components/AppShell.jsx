@@ -1,9 +1,10 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import { FiActivity, FiLogOut, FiMessageSquare, FiSettings, FiShield, FiUser } from "react-icons/fi";
+import { FiActivity, FiLogOut, FiMessageSquare, FiSettings, FiShield, FiUser, FiLink } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
 
 const navItems = [
   { label: "Dashboard", to: "/dashboard", icon: FiActivity },
+  { label: "Phishing Detector", to: "/phishing-detector", icon: FiLink },
   { label: "Profile", to: "/profile", icon: FiUser },
   { label: "Settings", to: "/settings", icon: FiSettings },
   { label: "Feedback", to: "/feedback", icon: FiMessageSquare },

@@ -55,7 +55,7 @@ npm install
 npm run dev
 ```
 
-Frontend runs at `http://localhost:5173`.
+Frontend runs at `http://localhost:3000`.
 
 Set `VITE_API_BASE_URL` only if backend is not on `http://localhost:5000/api`.
 
